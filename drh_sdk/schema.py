@@ -11,19 +11,18 @@ DATETIME = {"type": "string", "format": "date-time"} # ISO8601
 
 # Stream Schemas
 
-CGM_TRACING = {
+# Stream Schemas
+
+COMBINED_CGM_TRACING = {
     "type": "object",
     "properties": {
-        "participant_id": {"type": "string"},
-        "timestamp": DATETIME,
-        "glucose_value": {"type": "number"},
-        "units": {"type": "string", "enum": ["mg/dL", "mmol/L"]},
-        "device_id": STRING,
-        "record_type": STRING,
-        "event_type": STRING, # From clarity
-        "transmitter_id": STRING # From api
+        "tenant_id": STRING,
+        "study_id": STRING,
+        "participant_id": STRING,
+        "Date_Time": STRING,
+        "CGM_Value": NUMBER
     },
-    "required": ["participant_id", "timestamp", "glucose_value", "units"]
+    "required": ["tenant_id", "study_id", "participant_id", "Date_Time", "CGM_Value"]
 }
 
 CGM_FILE_METADATA = {
@@ -254,10 +253,41 @@ DRH_DIAGNOSTICS = {
     "required": ["record_id", "check_id", "check_name", "status"]
 }
 
+RAW_CGM_TRACING = {
+    "type": "object",
+    "properties": {
+        "raw_id": {"type": "string"}, # Unique identifier for this specific file upload or tracing set 
+        "raw_file_name": STRING, # The name of the source CSV file (e.g., cgm_tracing_P001.csv)
+        "raw_data_payload": {"type": "object", "additionalProperties": True} # JSON The full content of the tracing file converted from CSV to a list of JSON objects
+    },
+    "required": ["raw_id", "raw_file_name", "raw_data_payload"]
+}
+
+RAW_FITNESS_DATA = {
+    "type": "object",
+    "properties": {
+        "raw_id": {"type": "string"}, 
+        "raw_file_name": STRING, 
+        "raw_data_payload": {"type": "object", "additionalProperties": True} 
+    },
+    "required": ["raw_id", "raw_file_name", "raw_data_payload"]
+}
+
+RAW_MEAL_DATA = {
+    "type": "object",
+    "properties": {
+        "raw_id": {"type": "string"}, 
+        "raw_file_name": STRING, 
+        "raw_data_payload": {"type": "object", "additionalProperties": True} 
+    },
+    "required": ["raw_id", "raw_file_name", "raw_data_payload"]
+}
+
+
 # Registry of all schemas and their primary keys
 # Format: "stream_name": (SCHEMA_DICT, KEY_PROPERTIES_LIST)
 SCHEMAS = {
-    "cgm_tracing": (CGM_TRACING, ["participant_id", "timestamp"]),
+    "combined_cgm_tracing": (COMBINED_CGM_TRACING, ["participant_id", "Date_Time"]),
     "cgm_file_metadata": (CGM_FILE_METADATA, ["file_name"]),
     "participant": (PARTICIPANT, ["participant_id"]),
     "site": (SITE, ["site_id"]),
@@ -272,5 +302,8 @@ SCHEMAS = {
     "meal_data": (MEAL_DATA, ["participant_id", "timestamp"]),
     "meal_file_metadata": (MEAL_FILE_METADATA, ["file_name"]),
     "drh_validation_reports": (DRH_VALIDATION_REPORTS, ["timestamp"]),
-    "drh_diagnostics": (DRH_DIAGNOSTICS, ["record_id"])
+    "drh_diagnostics": (DRH_DIAGNOSTICS, ["record_id"]),
+    "raw_cgm_tracing": (RAW_CGM_TRACING, ["raw_id"]),
+    "raw_fitness_data": (RAW_FITNESS_DATA, ["raw_id"]),
+    "raw_meal_data": (RAW_MEAL_DATA, ["raw_id"])
 }
